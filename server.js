@@ -1,6 +1,10 @@
 const express = require("express");
 const cors = require("cors");
 const routes = require("./src/routes/index");
+const chalk = require("chalk");
+const connectMongoDb = require("./src/config/db");
+
+const Todo = require("./src/models/todos/todos.model");
 
 // Enviroment Setup
 const envFile =
@@ -27,6 +31,12 @@ app.get("/", (req, res) => {
 
 app.use("/", routes);
 
-app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
-});
+(async () => {
+  await connectMongoDb();
+
+  app.listen(port, () => {
+    console.log(chalk.blue("URL:"), `    ${process.env.CLIENT_URL}`);
+    console.log(chalk.blue("SERVER:"), ` ${process.env.SERVER}`);
+    console.log(chalk.blue("ENV:"), ` ${process.env.NODE_ENV}`);
+  });
+})();

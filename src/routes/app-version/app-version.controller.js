@@ -1,5 +1,12 @@
 const { appVersionService } = require("./app-version.service");
 
+/**
+ *  @desc     App Version API
+ *  @author   Sanket Pardeshi
+ *  @since    2 Feb 2026
+ *  @api      /
+ *  @method   GET
+ **/
 exports.version = async (req, res, next) => {
   try {
     const result = await appVersionService.version();
