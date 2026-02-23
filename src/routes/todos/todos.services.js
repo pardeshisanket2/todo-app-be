@@ -24,38 +24,39 @@ class TodoService {
       isDeleted: false,
     };
 
-    if (todoFilter === "ACTIVE") {
-      matchStage.completed = false;
+    if (todoFilter?.toLowerCase() === "active") {
+      matchStage.isCompleted = false;
     }
-    if (todoFilter === "COMPLETED") {
-      matchStage.completed = true;
+    if (todoFilter?.toLowerCase() === "completed") {
+      matchStage.isCompleted = true;
     }
 
-    const todos = await TodosModel.aggregate([
+    const result = await TodosModel.aggregate([
       {
         $match: matchStage,
       },
       {
-        $sort: {
-          createdAt: -1,
-        },
-      },
-      {
-        $project: {
-          _id: 1,
-          message: 1,
-          completed: 1,
-          createdAt: 1,
-          updatedAt: 1,
+        $facet: {
+          todos: [
+            { $sort: { createdAt: -1 } },
+            {
+              $project: {
+                _id: 1,
+                message: 1,
+                isCompleted: 1,
+                createdAt: 1,
+                updatedAt: 1,
+              },
+            },
+          ],
+          totalCount: [{ $count: "count" }],
         },
       },
     ]);
 
-    const totalCount = await TodosModel.countDocuments();
-
     return {
-      todos,
-      totalCount,
+      todos: result[0].todos,
+      totalCount: result[0].totalCount[0]?.count || 0,
     };
   }
 
@@ -68,6 +69,21 @@ class TodoService {
       { returnDocument: "after" },
     );
     return result;
+  }
+
+  async toggleTodo({ _id }) {
+    const todo = await TodosModel.findOne({
+      _id,
+      isDeleted: false,
+    });
+
+    if (!todo) throw new Error("Todo not found");
+
+    todo.isCompleted = !todo.isCompleted;
+
+    await todo.save();
+
+    return todo;
   }
 }
 

@@ -7,7 +7,7 @@ const todoSchema = new Schema(
       type: String,
       required: [true, "Message is required"],
     },
-    completed: {
+    isCompleted: {
       type: Boolean,
       default: false,
     },
